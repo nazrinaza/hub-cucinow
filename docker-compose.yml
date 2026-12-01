@@ -58,10 +58,10 @@ services:
     command: ["redis-server", "--appendonly", "yes"]
     volumes: [redis_data:/data]
 
-  # --- WhatsApp gateway: WA-AKG (MIT), built straight from GitHub ---
+  # --- WhatsApp gateway: WA-AKG (MIT), pinned commit, see wa-gateway/Dockerfile ---
   # Dashboard reachable only from the server itself (use an SSH tunnel: ssh -L 3001:localhost:3001 ...)
   wa-gateway:
-    build: https://github.com/mrifqidaffaaditya/WA-AKG.git#main
+    build: ./wa-gateway
     restart: unless-stopped
     ports: ["127.0.0.1:3001:3000"]
     environment:
