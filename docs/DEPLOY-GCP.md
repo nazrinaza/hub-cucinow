@@ -146,7 +146,7 @@ The code is on GitHub as the **public** repo `hub-cucinow`. A public repo needs 
 **On the VM** (SSH window):
 
 ```bash
-git clone https://github.com/<your-github-username>/hub-cucinow.git ~/crm && cd ~/crm
+git clone https://github.com/nazrinaza/hub-cucinow.git ~/crm && cd ~/crm
 ```
 
 To push future changes **from your Mac**, run this in the project folder:
