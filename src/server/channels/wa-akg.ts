@@ -2,6 +2,7 @@
 // Shapes verified against WA-AKG source (src/lib/webhook.ts, api/sessions/*, api/messages/*/send).
 import crypto from "node:crypto";
 import { env } from "../env";
+import { HttpError } from "../errors";
 import {
   RateLimitedError, SessionInvalidError,
   type InboundKind, type NormalizedMessage, type NormalizedStatus,
@@ -10,13 +11,24 @@ import {
 type Json = Record<string, unknown>;
 
 async function call(path: string, init: RequestInit = {}): Promise<{ status: number; body: Json }> {
-  const res = await fetch(`${env.waAkgUrl}/api${path}`, {
-    ...init,
-    headers: { "content-type": "application/json", "x-api-key": env.waAkgApiKey, ...init.headers },
-    signal: AbortSignal.timeout(20_000),
-  });
+  if (!process.env.WA_AKG_API_KEY) {
+    throw new HttpError(503, "GATEWAY_NOT_CONFIGURED", "WA_AKG_API_KEY is empty in .env. Create a key in the WA-AKG dashboard, then run: docker compose up -d");
+  }
+  let res: Response;
+  try {
+    res = await fetch(`${env.waAkgUrl}/api${path}`, {
+      ...init,
+      headers: { "content-type": "application/json", "x-api-key": env.waAkgApiKey, ...init.headers },
+      signal: AbortSignal.timeout(20_000),
+    });
+  } catch (err) {
+    throw new HttpError(502, "GATEWAY_UNREACHABLE", `WhatsApp gateway unreachable at ${env.waAkgUrl} (${(err as Error).message}). Check: docker compose ps`);
+  }
   const body = (await res.json().catch(() => ({}))) as Json;
   if (res.status === 429) throw new RateLimitedError(Number(res.headers.get("retry-after") ?? 30));
+  if (res.status === 401 || res.status === 403) {
+    throw new HttpError(502, "GATEWAY_AUTH", `WhatsApp gateway rejected the API key (${errMsg(body)}). Check WA_AKG_API_KEY in .env, then: docker compose up -d`);
+  }
   return { status: res.status, body };
 }
 
@@ -27,7 +39,7 @@ function errMsg(body: Json) {
 export const waAkg = {
   async createSession(sessionId: string, name: string) {
     const r = await call("/sessions", { method: "POST", body: JSON.stringify({ name, sessionId }) });
-    if (r.status >= 400) throw new Error(`WA-AKG createSession: ${errMsg(r.body)}`);
+    if (r.status >= 400) throw new HttpError(502, "GATEWAY_ERROR", `WA-AKG createSession: ${errMsg(r.body)}`);
   },
 
   async sessionAction(sessionId: string, action: "start" | "stop" | "restart" | "logout") {
@@ -61,7 +73,7 @@ export const waAkg = {
         events: ["message.received", "message.sent", "message.status"],
       }),
     });
-    if (r.status >= 400) throw new Error(`WA-AKG webhook: ${errMsg(r.body)}`);
+    if (r.status >= 400) throw new HttpError(502, "GATEWAY_ERROR", `WA-AKG webhook: ${errMsg(r.body)}`);
   },
 
   /** Returns the WhatsApp message id. */

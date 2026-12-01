@@ -64,6 +64,10 @@ services:
     build: ./wa-gateway
     restart: unless-stopped
     ports: ["127.0.0.1:3001:3000"]
+    # Resolve the webhook URL (APP_URL) through public DNS. If the VM's hostname equals
+    # the CRM domain, Google's internal DNS returns a private/link-local address and
+    # WA-AKG's anti-SSRF check rejects the webhook. Docker service names still resolve.
+    dns: [1.1.1.1, 8.8.8.8]
     environment:
       DATABASE_URL: mysql://root:${WA_DB_PASSWORD}@wa-db:3306/wa_akg
       AUTH_SECRET: ${WA_AUTH_SECRET:?set WA_AUTH_SECRET in .env}
