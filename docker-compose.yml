@@ -1,0 +1,101 @@
+# CuciNow CRM — full stack on one VPS.
+#   docker compose up -d --build
+# Public traffic only reaches Caddy (80/443). Everything else is on the private network.
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env, e.g. crm.cucinow.co}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [web]
+
+  web:
+    build: .
+    restart: unless-stopped
+    command: ["npm", "run", "start"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://crm:${POSTGRES_PASSWORD}@postgres:5432/crm
+      REDIS_URL: redis://redis:6379
+      WA_AKG_URL: http://wa-gateway:3000
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_started }
+
+  worker:
+    build: .
+    restart: unless-stopped
+    command: ["npm", "run", "worker"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://crm:${POSTGRES_PASSWORD}@postgres:5432/crm
+      REDIS_URL: redis://redis:6379
+      WA_AKG_URL: http://wa-gateway:3000
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_started }
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: crm
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: crm
+    volumes: [pg_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crm"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redis_data:/data]
+
+  # --- WhatsApp gateway: WA-AKG (MIT), built straight from GitHub ---
+  # Dashboard reachable only from the server itself (use an SSH tunnel: ssh -L 3001:localhost:3001 ...)
+  wa-gateway:
+    build: https://github.com/mrifqidaffaaditya/WA-AKG.git#main
+    restart: unless-stopped
+    ports: ["127.0.0.1:3001:3000"]
+    environment:
+      DATABASE_URL: mysql://root:${WA_DB_PASSWORD}@wa-db:3306/wa_akg
+      AUTH_SECRET: ${WA_AUTH_SECRET:?set WA_AUTH_SECRET in .env}
+      ADMIN_EMAIL: ${WA_ADMIN_EMAIL:?set WA_ADMIN_EMAIL in .env}
+      ADMIN_PASSWORD: ${WA_ADMIN_PASSWORD:?set WA_ADMIN_PASSWORD in .env}
+      NEXTAUTH_URL: http://localhost:3001
+      AUTH_TRUST_HOST: "true"
+      NEXT_PUBLIC_SWAGGER_ENABLED: "false"
+      ENABLE_AUTO_UPDATE_CHECK: "false"
+      TZ: Asia/Kuala_Lumpur
+    volumes:
+      - wa_data:/app/data
+      - wa_uploads:/app/uploads
+    depends_on:
+      wa-db: { condition: service_healthy }
+
+  wa-db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${WA_DB_PASSWORD:?set WA_DB_PASSWORD in .env}
+      MYSQL_DATABASE: wa_akg
+    volumes: [wa_mysql:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      retries: 20
+
+volumes:
+  caddy_data:
+  pg_data:
+  redis_data:
+  wa_data:
+  wa_uploads:
+  wa_mysql:

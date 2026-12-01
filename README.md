@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CuciNow CRM
 
-## Getting Started
+A WhatsApp inbox and kanban sales pipeline for CuciNow.co. Design docs: [docs/](docs/README.md).
 
-First, run the development server:
+**Phase 1 (this code):** staff login, a WhatsApp connection by QR code (through WA-AKG), a live inbox with paced replies, a kanban board (drag cards between stages, RM totals, overdue flags, "customer waiting" badge), deal details, and website-form leads.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## How it fits together
+
+```
+browser ──HTTPS──► Caddy ─► web (Next.js 16 + socket.io, server.ts)
+                               │  writes jobs            ▲ live events (Redis)
+                               ▼                         │
+                         Redis (BullMQ) ◄──────────► worker (worker/index.ts)
+                               │                         │ send / status
+                         Postgres (Prisma)          wa-gateway (WA-AKG) ⇄ WhatsApp
+                                                         │
+                         POST /api/webhooks/wa-akg ◄─────┘ (HMAC-signed)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Run on a server (production)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Full click-by-click guide for Google Cloud: [docs/DEPLOY-GCP.md](docs/DEPLOY-GCP.md). Short version:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+cp .env.example .env    # fill everything in (see notes below)
+docker compose up -d --build
+docker compose exec web npm run db:seed     # default pipeline + owner login
+```
 
-## Learn More
+Add these extra `.env` keys, which docker compose reads:
 
-To learn more about Next.js, take a look at the following resources:
+```
+DOMAIN=crm.cucinow.co
+POSTGRES_PASSWORD=...
+WA_DB_PASSWORD=...
+WA_AUTH_SECRET=...        # openssl rand -base64 32
+WA_ADMIN_EMAIL=...
+WA_ADMIN_PASSWORD=...
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Then:
+1. Open the WA-AKG dashboard through an SSH tunnel: `ssh -L 3001:localhost:3001 <server>`, then go to http://localhost:3001. Create an **API key** there and put it in `WA_AKG_API_KEY`. Run `docker compose up -d` again.
+2. Log in to the CRM at `https://$DOMAIN`. Go to **Channels › + Add WhatsApp › Link device** and scan the QR code with the business phone.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+> WA-AKG only sends webhooks to **public HTTPS** URLs, so incoming messages only arrive once the CRM is deployed under a domain (`APP_URL=https://…`).
 
-## Deploy on Vercel
+## Run locally (development)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+You need Postgres 16 and Redis 7, for example from Docker Desktop: `docker compose up -d postgres redis`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm install
+cp .env.example .env          # DATABASE_URL, REDIS_URL, SESSION_PASSWORD, SEED_OWNER_*
+npm run db:migrate            # create tables
+npm run db:seed
+npm run dev                   # web on http://localhost:3000
+npm run worker                # second terminal
+```
+
+## Website form → lead card
+
+The cucinow.co form handler should send:
+
+```http
+POST https://crm.cucinow.co/api/webhooks/web-form
+x-form-secret: <WEB_FORM_SECRET>
+content-type: application/json
+
+{"name":"Aina","phone":"012-345 6789","company":"Hotel Seri","spaceType":"Hotel / ballroom","cleanType":"Deep clean","preferredAt":"2026-12-10T10:00:00+08:00"}
+```
+
+## Scripts
+
+| Script | What it does |
+|---|---|
+| `npm run dev` / `start` | Web + socket.io (custom `server.ts`) |
+| `npm run worker` | Queues: inbound webhooks, outbound sends (1 per 5s), channel health |
+| `npm run db:migrate` / `db:deploy` / `db:seed` / `db:studio` | Prisma |
+| `npm run typecheck` / `lint` / `build` | Checks |
