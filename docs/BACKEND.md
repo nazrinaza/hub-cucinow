@@ -299,7 +299,7 @@ DATABASE_URL=postgresql://...
 REDIS_URL=redis://...
 AUTH_SECRET=                 # openssl rand -base64 32
 ENCRYPTION_KEY=              # 32 bytes base64
-APP_URL=https://crm.cucinow.co
+APP_URL=https://hub.cucinow.co
 TZ=Asia/Kuala_Lumpur
 S3_ENDPOINT= S3_BUCKET= S3_ACCESS_KEY_ID= S3_SECRET_ACCESS_KEY=
 WA_PROVIDER=wa-akg|baileys

@@ -1,7 +1,7 @@
 # Deploy CuciNow CRM on Google Cloud (Compute Engine VM)
 
 > Written 2026-12-01 for the free trial: **RM1,225 credit, expires 27 January 2027**.
-> The result is `https://crm.cucinow.co`, running the CRM, worker, Postgres, Redis, the WA-AKG WhatsApp gateway and HTTPS on one VM.
+> The result is `https://hub.cucinow.co`, running the CRM, worker, Postgres, Redis, the WA-AKG WhatsApp gateway and HTTPS on one VM.
 > Time needed: about 1–1.5 hours the first time.
 
 ---
@@ -11,7 +11,7 @@
 | You need | Notes |
 |---|---|
 | Google Cloud account with the trial credit | console.cloud.google.com |
-| Access to **cPanel** for cucinow.co | To add one DNS record (`crm`) |
+| Access to **cPanel** for cucinow.co | To add one DNS record (`hub`) |
 | The code on GitHub | Public repo `hub-cucinow` (already pushed) |
 | The business phone with WhatsApp | To scan the QR code at the end |
 | On your Mac: Google Cloud CLI | `brew install --cask google-cloud-sdk` (needed for the SSH tunnel in step 9) |
@@ -82,19 +82,19 @@ Click **Create** and wait until the green tick appears.
 
 > 🔒 **Do NOT open ports 3000, 3001, 5432 or 6379** in the firewall. Only 80/443 (web) and 22 (SSH) should be reachable. The database, Redis and the WhatsApp gateway stay private inside the VM.
 
-## 5. Point `crm.cucinow.co` at the VM (in cPanel)
+## 5. Point `hub.cucinow.co` at the VM (in cPanel)
 
 1. In cPanel, go to **Domains › Zone Editor** and click **Manage** next to `cucinow.co`.
 2. **+ Add Record**:
    - Type **A**
-   - Name `crm.cucinow.co.`
+   - Name `hub.cucinow.co.`
    - Address = your static IP
    - TTL `300`
 3. Save. The main website `cucinow.co` is **not** affected.
 4. Check it from your Mac's Terminal. It should print your IP (it can take 5–30 min):
 
 ```bash
-dig +short crm.cucinow.co
+dig +short hub.cucinow.co
 ```
 
 ## 6. Prepare the server
@@ -171,8 +171,8 @@ nano .env
 
 | Key | Set to |
 |---|---|
-| `APP_URL` | `https://crm.cucinow.co` |
-| `DOMAIN` | `crm.cucinow.co` |
+| `APP_URL` | `https://hub.cucinow.co` |
+| `DOMAIN` | `hub.cucinow.co` |
 | `SEED_OWNER_EMAIL` / `SEED_OWNER_PASSWORD` | Your CRM login (use a strong password) |
 | `WA_ADMIN_EMAIL` / `WA_ADMIN_PASSWORD` | Login for the WA-AKG dashboard (a different strong password) |
 | `WA_AKG_API_KEY` | Leave empty for now. You get it in step 9. |
@@ -230,7 +230,7 @@ You should see `Created pipeline 'Sales' with 7 stages` and `Owner account ready
 
 ## 11. Log in and link WhatsApp
 
-1. Open **https://crm.cucinow.co** (you should see a padlock 🔒) and log in with your `SEED_OWNER_*` details.
+1. Open **https://hub.cucinow.co** (you should see a padlock 🔒) and log in with your `SEED_OWNER_*` details.
 2. Go to **Channels**. Enter a name like `Main line 011-1242 8593` and click **+ Add WhatsApp**.
 3. The QR dialog opens. On the business phone, go to **WhatsApp › Settings › Linked devices › Link a device** and scan it.
 4. ✅ "WhatsApp connected".
@@ -272,13 +272,13 @@ Database migrations run automatically when the containers start.
 
 | Symptom | Check |
 |---|---|
-| Site not loading / no padlock | `dig +short crm.cucinow.co` must show the VM IP. Then run `docker compose logs caddy`. |
+| Site not loading / no padlock | `dig +short hub.cucinow.co` must show the VM IP. Then run `docker compose logs caddy`. |
 | Build killed / exits with code 137 | Out of memory. Check the swap from step 6 is on (`free -h`). |
 | QR never appears | `docker compose logs -f wa-gateway`. Check `WA_AKG_API_KEY` is set, then `docker compose up -d`. |
-| Messages to the business number don't show up | `APP_URL` must be `https://crm.cucinow.co` **before** you add the channel. If you added it earlier, delete it and add it again. Then check `docker compose logs -f web worker`. |
+| Messages to the business number don't show up | `APP_URL` must be `https://hub.cucinow.co` **before** you add the channel. If you added it earlier, delete it and add it again. Then check `docker compose logs -f web worker`. |
 | Sidebar dot is red: "logged out" | The phone unlinked the device, or WhatsApp restricted the number. Go to **Channels › Link device** and scan again. |
 | Replies stuck on ⏱ | `docker compose logs -f worker`. Is the channel connected? Sends are paced 5+ seconds apart on purpose. |
-| Check everything is healthy | `curl -s https://crm.cucinow.co/api/health` should print `{"ok":true,"db":true,"redis":true}` |
+| Check everything is healthy | `curl -s https://hub.cucinow.co/api/health` should print `{"ok":true,"db":true,"redis":true}` |
 
 Useful commands (on the VM, in `~/crm`):
 

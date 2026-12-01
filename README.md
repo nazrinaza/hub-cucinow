@@ -30,7 +30,7 @@ docker compose exec web npm run db:seed     # default pipeline + owner login
 Add these extra `.env` keys, which docker compose reads:
 
 ```
-DOMAIN=crm.cucinow.co
+DOMAIN=hub.cucinow.co
 POSTGRES_PASSWORD=...
 WA_DB_PASSWORD=...
 WA_AUTH_SECRET=...        # openssl rand -base64 32
@@ -62,7 +62,7 @@ npm run worker                # second terminal
 The cucinow.co form handler should send:
 
 ```http
-POST https://crm.cucinow.co/api/webhooks/web-form
+POST https://hub.cucinow.co/api/webhooks/web-form
 x-form-secret: <WEB_FORM_SECRET>
 content-type: application/json
 
