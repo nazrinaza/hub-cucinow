@@ -89,7 +89,11 @@ function Thread({ id, onBack }: { id: string; onBack: () => void }) {
   const bottom = useRef<HTMLDivElement>(null);
   const [text, setText] = useState("");
 
-  useEffect(() => bottom.current?.scrollIntoView({ block: "end" }), [conv?.messages.length]);
+  // Block body on purpose: an effect must return nothing or a cleanup function. Newer browsers make
+  // scrollIntoView() return a Promise, and React would later call that Promise as a cleanup and crash.
+  useEffect(() => {
+    bottom.current?.scrollIntoView({ block: "end" });
+  }, [conv?.messages.length]);
 
   const send = useMutation({
     mutationFn: (t: string) => api(`/api/conversations/${id}/messages`, { method: "POST", json: { text: t } }),
