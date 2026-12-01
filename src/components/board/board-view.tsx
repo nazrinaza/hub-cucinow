@@ -116,7 +116,7 @@ export function BoardView() {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-4 py-3">
+      <header className="flex flex-wrap items-center gap-2 border-b border-cocoa/10 bg-white px-4 py-3">
         <h1 className="mr-2 text-lg font-semibold">Pipeline</h1>
         <input
           placeholder="Search name, company, phone…"
@@ -139,7 +139,7 @@ export function BoardView() {
       )}
 
       {isLoading ? (
-        <p className="p-6 text-slate-500">Loading board…</p>
+        <p className="p-6 text-cocoa-soft">Loading board…</p>
       ) : (
         <DndContext
           sensors={sensors}
@@ -180,22 +180,22 @@ function Column({ stage, deals, onOpen }: { stage: BoardStage; deals: BoardDeal[
   const { setNodeRef, isOver } = useDroppable({ id: stage.id });
   const total = deals.reduce((sum, d) => sum + (d.quoteAmountRm ?? d.valueRm ?? 0), 0);
   return (
-    <section className="flex w-72 shrink-0 flex-col rounded-2xl bg-slate-100">
+    <section className="flex w-72 shrink-0 flex-col rounded-2xl bg-cream-dark">
       <header className="flex items-center gap-2 px-3 pt-3 pb-2">
         <span className="size-2.5 rounded-full" style={{ background: stage.color }} />
         <h2 className="text-sm font-semibold">{stage.name}</h2>
-        <span className="text-xs text-slate-500">{deals.length}</span>
-        <span className="ml-auto text-xs font-medium text-slate-600">{total > 0 ? rm.format(total) : ""}</span>
+        <span className="text-xs text-cocoa-soft">{deals.length}</span>
+        <span className="ml-auto text-xs font-medium text-cocoa-soft">{total > 0 ? rm.format(total) : ""}</span>
       </header>
       <SortableContext items={deals.map((d) => d.id)} strategy={verticalListSortingStrategy}>
         <div
           ref={setNodeRef}
-          className={`flex min-h-24 flex-1 flex-col gap-2 overflow-y-auto px-2 pb-3 ${isOver ? "rounded-xl bg-teal-50" : ""}`}
+          className={`flex min-h-24 flex-1 flex-col gap-2 overflow-y-auto px-2 pb-3 ${isOver ? "rounded-xl bg-sun/20" : ""}`}
         >
           {deals.map((d) => (
             <SortableDealCard key={d.id} deal={d} slaHours={stage.slaHours} onOpen={() => onOpen(d.id)} />
           ))}
-          {deals.length === 0 && <p className="px-2 py-6 text-center text-xs text-slate-400">Drop cards here</p>}
+          {deals.length === 0 && <p className="px-2 py-6 text-center text-xs text-cocoa-soft">Drop cards here</p>}
         </div>
       </SortableContext>
     </section>

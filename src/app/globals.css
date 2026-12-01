@@ -1,7 +1,16 @@
 @import "tailwindcss";
 
+/* CuciNow brand palette → Tailwind classes like bg-cream, text-cocoa, bg-flame, bg-sun */
 @theme inline {
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+
+  --color-cream: #f6f1e9;       /* page background */
+  --color-cream-dark: #ece3d4;  /* board columns, subtle fills */
+  --color-sun: #ffd93d;         /* highlights, active nav, avatars */
+  --color-flame: #ff9a00;       /* primary actions (always with cocoa text: 6.4:1 contrast) */
+  --color-flame-dark: #e88b00;  /* hover */
+  --color-cocoa: #4f200d;       /* text, headings, dark accents */
+  --color-cocoa-soft: #7a5443;  /* secondary text on cream */
 }
 
 body {
@@ -10,12 +19,12 @@ body {
 
 @layer components {
   .input {
-    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20;
+    @apply w-full rounded-lg border border-cocoa/20 bg-white px-3 py-2 text-sm text-cocoa outline-none placeholder:text-cocoa-soft/60 focus:border-flame focus:ring-2 focus:ring-flame/30;
   }
   .btn {
-    @apply inline-flex min-h-9 items-center justify-center gap-1 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium hover:bg-slate-50 disabled:opacity-50;
+    @apply inline-flex min-h-9 items-center justify-center gap-1 rounded-lg border border-cocoa/20 bg-white px-3 text-sm font-medium text-cocoa hover:bg-cream disabled:opacity-50;
   }
   .btn-primary {
-    @apply inline-flex min-h-9 items-center justify-center gap-1 rounded-lg bg-teal-700 px-3 text-sm font-medium text-white hover:bg-teal-800 disabled:opacity-50;
+    @apply inline-flex min-h-9 items-center justify-center gap-1 rounded-lg bg-flame px-3 text-sm font-semibold text-cocoa hover:bg-flame-dark disabled:opacity-50;
   }
 }

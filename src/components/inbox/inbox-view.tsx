@@ -29,42 +29,42 @@ export function InboxView() {
   return (
     <div className="flex h-full">
       {/* List — hidden on mobile while a chat is open */}
-      <section className={`flex w-full flex-col border-r border-slate-200 bg-white md:w-80 ${selected ? "hidden md:flex" : "flex"}`}>
-        <div className="flex gap-1 border-b border-slate-200 p-2">
+      <section className={`flex w-full flex-col border-r border-cocoa/10 bg-white md:w-80 ${selected ? "hidden md:flex" : "flex"}`}>
+        <div className="flex gap-1 border-b border-cocoa/10 p-2">
           {FILTERS.map((f) => (
             <button
               key={f.id}
               onClick={() => setFilter(f.id)}
-              className={`rounded-full px-3 py-1 text-xs ${filter === f.id ? "bg-teal-700 text-white" : "bg-slate-100 text-slate-600"}`}
+              className={`rounded-full px-3 py-1 text-xs ${filter === f.id ? "bg-cocoa text-cream" : "bg-cream-dark text-cocoa-soft"}`}
             >
               {f.label}
             </button>
           ))}
         </div>
         <ul className="flex-1 overflow-y-auto">
-          {isLoading && <li className="p-4 text-sm text-slate-500">Loading…</li>}
-          {rows?.length === 0 && <li className="p-4 text-sm text-slate-500">No conversations yet. Connect WhatsApp in Channels.</li>}
+          {isLoading && <li className="p-4 text-sm text-cocoa-soft">Loading…</li>}
+          {rows?.length === 0 && <li className="p-4 text-sm text-cocoa-soft">No conversations yet. Connect WhatsApp in Channels.</li>}
           {rows?.map((r) => (
             <li key={r.id}>
               <button
                 onClick={() => open(r.id)}
-                className={`flex w-full gap-3 border-b border-slate-100 px-3 py-3 text-left hover:bg-slate-50 ${selected === r.id ? "bg-teal-50" : ""}`}
+                className={`flex w-full gap-3 border-b border-cocoa/10 px-3 py-3 text-left hover:bg-cream ${selected === r.id ? "bg-sun/25" : ""}`}
               >
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-green-100 text-xs font-semibold text-green-800">WA</span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2">
                     <span className="truncate text-sm font-medium">{r.contact.name ?? formatPhone(r.contact.phone)}</span>
-                    <span className="ml-auto shrink-0 text-xs text-slate-400">
+                    <span className="ml-auto shrink-0 text-xs text-cocoa-soft">
                       {r.lastMessageAt && formatDistanceToNowStrict(new Date(r.lastMessageAt))}
                     </span>
                   </span>
                   <span className="flex items-center gap-2">
-                    <span className="truncate text-xs text-slate-500">{r.lastMessageText}</span>
+                    <span className="truncate text-xs text-cocoa-soft">{r.lastMessageText}</span>
                     {r.unreadCount > 0 && (
-                      <span className="ml-auto rounded-full bg-teal-700 px-1.5 text-xs text-white">{r.unreadCount}</span>
+                      <span className="ml-auto rounded-full bg-flame px-1.5 text-xs font-semibold text-cocoa">{r.unreadCount}</span>
                     )}
                   </span>
-                  {r.assignee && <span className="text-xs text-slate-400">→ {r.assignee.name}</span>}
+                  {r.assignee && <span className="text-xs text-cocoa-soft">→ {r.assignee.name}</span>}
                 </span>
               </button>
             </li>
@@ -73,7 +73,7 @@ export function InboxView() {
       </section>
 
       {selected ? <Thread id={selected} onBack={() => open(null)} /> : (
-        <div className="hidden flex-1 place-items-center text-sm text-slate-400 md:grid">Select a conversation</div>
+        <div className="hidden flex-1 place-items-center text-sm text-cocoa-soft md:grid">Select a conversation</div>
       )}
     </div>
   );
@@ -107,15 +107,15 @@ function Thread({ id, onBack }: { id: string; onBack: () => void }) {
   });
 
   if (error) return <p className="flex-1 p-6 text-red-600">{(error as Error).message}</p>;
-  if (!conv) return <p className="flex-1 p-6 text-slate-500">Loading…</p>;
+  if (!conv) return <p className="flex-1 p-6 text-cocoa-soft">Loading…</p>;
 
   return (
     <section className="flex min-w-0 flex-1 flex-col bg-[#efeae2]">
-      <header className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-3 py-2">
+      <header className="flex flex-wrap items-center gap-2 border-b border-cocoa/10 bg-white px-3 py-2">
         <button onClick={onBack} className="btn md:hidden" aria-label="Back">←</button>
         <div className="min-w-0">
           <div className="truncate font-medium">{conv.contact.name ?? formatPhone(conv.contact.phone)}</div>
-          <div className="text-xs text-slate-500">{formatPhone(conv.contact.phone)} · {conv.channel.name}</div>
+          <div className="text-xs text-cocoa-soft">{formatPhone(conv.contact.phone)} · {conv.channel.name}</div>
         </div>
         <select
           className="input ml-auto w-auto"
@@ -137,7 +137,7 @@ function Thread({ id, onBack }: { id: string; onBack: () => void }) {
       </div>
 
       <form
-        className="flex items-end gap-2 border-t border-slate-200 bg-white p-2"
+        className="flex items-end gap-2 border-t border-cocoa/10 bg-white p-2"
         onSubmit={(e) => {
           e.preventDefault();
           if (text.trim()) send.mutate(text.trim());
@@ -171,15 +171,15 @@ function Bubble({ m, showDay }: { m: ChatMessage; showDay: boolean }) {
   return (
     <>
       {showDay && (
-        <div className="my-2 text-center text-xs text-slate-500">
+        <div className="my-2 text-center text-xs text-cocoa-soft">
           <span className="rounded-full bg-white/80 px-2 py-0.5">{isToday(d) ? "Today" : format(d, "d MMM yyyy")}</span>
         </div>
       )}
       <div className={`flex ${out ? "justify-end" : "justify-start"}`}>
         <div className={`max-w-[80%] rounded-xl px-3 py-1.5 text-sm shadow-sm ${out ? "bg-[#d9fdd3]" : "bg-white"}`}>
-          {m.text ? <p className="whitespace-pre-wrap break-words">{m.text}</p> : <p className="italic text-slate-500">[{m.kind.toLowerCase()}]</p>}
-          {m.mediaUrl && !m.text && <a href={m.mediaUrl} target="_blank" rel="noreferrer" className="text-xs text-teal-700 underline">Open file</a>}
-          <div className="mt-0.5 flex items-center justify-end gap-1 text-[10px] text-slate-500">
+          {m.text ? <p className="whitespace-pre-wrap break-words">{m.text}</p> : <p className="italic text-cocoa-soft">[{m.kind.toLowerCase()}]</p>}
+          {m.mediaUrl && !m.text && <a href={m.mediaUrl} target="_blank" rel="noreferrer" className="text-xs text-cocoa underline">Open file</a>}
+          <div className="mt-0.5 flex items-center justify-end gap-1 text-[10px] text-cocoa-soft">
             {out && m.sentBy && <span>{m.sentBy.name} ·</span>}
             {format(d, "HH:mm")}
             {out && <span className={m.status === "READ" ? "text-sky-500" : m.status === "FAILED" ? "text-red-600" : ""} title={m.error ?? m.status}>{TICK[m.status]}</span>}

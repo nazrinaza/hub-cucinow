@@ -7,7 +7,7 @@ import type { ChannelRow } from "@/lib/types";
 
 const STATUS: Record<ChannelRow["status"], { label: string; cls: string }> = {
   CONNECTED: { label: "Connected", cls: "bg-green-100 text-green-800" },
-  PENDING: { label: "Waiting for QR scan", cls: "bg-slate-100 text-slate-700" },
+  PENDING: { label: "Waiting for QR scan", cls: "bg-cream-dark text-cocoa" },
   DISCONNECTED: { label: "Disconnected", cls: "bg-amber-100 text-amber-800" },
   LOGGED_OUT: { label: "Logged out — re-scan", cls: "bg-red-100 text-red-700" },
   ERROR: { label: "Gateway unreachable", cls: "bg-red-100 text-red-700" },
@@ -35,7 +35,7 @@ export function ChannelsView() {
   return (
     <div className="h-full overflow-y-auto p-4 md:p-6">
       <h1 className="mb-1 text-lg font-semibold">Channels</h1>
-      <p className="mb-4 text-sm text-slate-500">Connect the numbers and accounts your customers message.</p>
+      <p className="mb-4 text-sm text-cocoa-soft">Connect the numbers and accounts your customers message.</p>
 
       <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
         ⚠ <b>Unofficial WhatsApp connection.</b> WhatsApp may restrict numbers that send bulk or cold messages.
@@ -45,7 +45,7 @@ export function ChannelsView() {
 
       <ul className="mb-6 space-y-2">
         {channels?.map((c) => (
-          <li key={c.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3">
+          <li key={c.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-cocoa/10 bg-white p-3">
             <span className="grid size-10 place-items-center rounded-full bg-green-100 text-xs font-semibold text-green-800">WA</span>
             <div>
               <div className="font-medium">{c.name}</div>
@@ -75,7 +75,7 @@ export function ChannelsView() {
         <button className="btn-primary shrink-0" disabled={add.isPending}>+ Add WhatsApp</button>
       </form>
       {add.error && <p className="mt-2 text-sm text-red-600">{(add.error as Error).message}</p>}
-      <p className="mt-6 text-xs text-slate-400">Instagram, Threads and TikTok are coming in Phase 2–3 (see docs).</p>
+      <p className="mt-6 text-xs text-cocoa-soft">Instagram, Threads and TikTok are coming in Phase 2–3 (see docs).</p>
 
       {linking && <QrDialog channelId={linking} onClose={() => setLinking(null)} />}
     </div>
@@ -106,17 +106,17 @@ function QrDialog({ channelId, onClose }: { channelId: string; onClose: () => vo
         ) : (
           <>
             <h2 className="font-semibold">Scan with WhatsApp</h2>
-            <ol className="mt-2 text-left text-sm text-slate-600">
+            <ol className="mt-2 text-left text-sm text-cocoa-soft">
               <li>1. Open WhatsApp on the business phone</li>
               <li>2. Tap ⋮ / Settings › <b>Linked devices</b></li>
               <li>3. Tap <b>Link a device</b> and scan this code</li>
             </ol>
-            <div className="mt-4 grid aspect-square place-items-center rounded-xl bg-slate-50">
+            <div className="mt-4 grid aspect-square place-items-center rounded-xl bg-cream">
               {data?.image ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={data.image} alt="WhatsApp QR code" className="w-full" />
               ) : (
-                <span className="text-sm text-slate-400">Generating QR…</span>
+                <span className="text-sm text-cocoa-soft">Generating QR…</span>
               )}
             </div>
             <button className="btn mt-4 w-full" onClick={onClose}>Close</button>

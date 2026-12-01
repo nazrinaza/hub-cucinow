@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { api } from "@/lib/api";
 
 export default function LoginPage() {
@@ -26,10 +27,10 @@ export default function LoginPage() {
 
   return (
     <main className="flex min-h-full items-center justify-center p-6">
-      <form onSubmit={onSubmit} className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-8 shadow-sm ring-1 ring-slate-200">
-        <div>
-          <h1 className="text-xl font-semibold text-teal-800">CuciNow CRM</h1>
-          <p className="text-sm text-slate-500">Log masuk / Sign in</p>
+      <form onSubmit={onSubmit} className="w-full max-w-sm space-y-4 rounded-2xl border-t-4 border-flame bg-white p-8 shadow-sm ring-1 ring-cocoa/10">
+        <div className="text-center">
+          <Image src="/logo.png" alt="CuciNow by Thursina" width={700} height={287} priority className="mx-auto h-auto w-52" />
+          <p className="mt-3 text-sm text-cocoa-soft">Sales CRM · Log masuk / Sign in</p>
         </div>
         <label className="block text-sm">
           Email

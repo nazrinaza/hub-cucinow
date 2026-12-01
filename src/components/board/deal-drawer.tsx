@@ -65,21 +65,21 @@ export function DealDrawer({ dealId, conversationId, onClose }: { dealId: string
         onClick={(e) => e.stopPropagation()}
         aria-label="Deal details"
       >
-        <header className="sticky top-0 flex items-center gap-2 border-b border-slate-200 bg-white px-4 py-3">
+        <header className="sticky top-0 flex items-center gap-2 border-b border-cocoa/10 bg-white px-4 py-3">
           <div className="min-w-0">
             <div className="truncate font-semibold">{deal?.title ?? "Loading…"}</div>
-            {deal && <div className="text-xs text-slate-500">{deal.stage.name} · from {deal.source.toLowerCase().replace("_", " ")}</div>}
+            {deal && <div className="text-xs text-cocoa-soft">{deal.stage.name} · from {deal.source.toLowerCase().replace("_", " ")}</div>}
           </div>
           <button onClick={onClose} className="btn ml-auto" aria-label="Close">✕</button>
         </header>
 
         {deal && (
           <div className="space-y-5 p-4">
-            <section className="rounded-xl bg-slate-50 p-3 text-sm">
+            <section className="rounded-xl bg-cream p-3 text-sm">
               <div className="font-medium">{deal.contact.name ?? "Unknown"}</div>
-              {deal.contact.company && <div className="text-slate-600">{deal.contact.company}</div>}
+              {deal.contact.company && <div className="text-cocoa-soft">{deal.contact.company}</div>}
               {deal.contact.phone && (
-                <a className="text-teal-700 underline" href={`tel:+${deal.contact.phone}`}>{formatPhone(deal.contact.phone)}</a>
+                <a className="text-cocoa underline" href={`tel:+${deal.contact.phone}`}>{formatPhone(deal.contact.phone)}</a>
               )}
               {conversationId && (
                 <Link href={`/inbox?c=${conversationId}`} className="btn-primary mt-2 w-full">💬 Open chat</Link>
@@ -115,12 +115,12 @@ export function DealDrawer({ dealId, conversationId, onClose }: { dealId: string
 
             <section>
               <h3 className="mb-2 text-sm font-semibold">Timeline</h3>
-              <ol className="space-y-2 text-xs text-slate-600">
+              <ol className="space-y-2 text-xs text-cocoa-soft">
                 {deal.events.map((ev) => (
-                  <li key={ev.id} className="border-l-2 border-slate-200 pl-2">
-                    <span className="text-slate-400">{format(new Date(ev.createdAt), "d MMM HH:mm")}</span>{" "}
+                  <li key={ev.id} className="border-l-2 border-cocoa/10 pl-2">
+                    <span className="text-cocoa-soft">{format(new Date(ev.createdAt), "d MMM HH:mm")}</span>{" "}
                     {ev.actor?.name ?? "System"} · {ev.type.replace("_", " ").toLowerCase()}
-                    {ev.data?.text && <div className="text-slate-800">{ev.data.text}</div>}
+                    {ev.data?.text && <div className="text-cocoa">{ev.data.text}</div>}
                   </li>
                 ))}
               </ol>

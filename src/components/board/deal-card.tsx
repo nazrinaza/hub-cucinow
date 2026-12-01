@@ -10,10 +10,10 @@ const SOURCE: Record<string, { label: string; cls: string }> = {
   WHATSAPP_UNOFFICIAL: { label: "WA", cls: "bg-green-100 text-green-800" },
   WHATSAPP_CLOUD: { label: "WA", cls: "bg-green-100 text-green-800" },
   INSTAGRAM: { label: "IG", cls: "bg-pink-100 text-pink-800" },
-  THREADS: { label: "Threads", cls: "bg-slate-200 text-slate-800" },
+  THREADS: { label: "Threads", cls: "bg-cream-dark text-cocoa" },
   TIKTOK: { label: "TikTok", cls: "bg-slate-900 text-white" },
   WEB_FORM: { label: "Web", cls: "bg-blue-100 text-blue-800" },
-  MANUAL: { label: "Manual", cls: "bg-slate-100 text-slate-600" },
+  MANUAL: { label: "Manual", cls: "bg-cream-dark text-cocoa-soft" },
 };
 
 export function isOverdue(deal: BoardDeal, slaHours: number | null) {
@@ -27,7 +27,7 @@ export function DealCardView({ deal, slaHours, dragging }: { deal: BoardDeal; sl
 
   return (
     <div
-      className={`rounded-xl border bg-white p-3 text-sm shadow-sm ${overdue ? "border-red-400" : "border-slate-200"} ${dragging ? "rotate-2 shadow-lg" : ""}`}
+      className={`rounded-xl border bg-white p-3 text-sm shadow-sm ${overdue ? "border-red-400" : "border-cocoa/10"} ${dragging ? "rotate-2 shadow-lg" : ""}`}
     >
       <div className="mb-1 flex items-center gap-1.5 text-xs">
         <span className={`rounded px-1.5 py-0.5 font-medium ${src.cls}`}>{src.label}</span>
@@ -40,20 +40,20 @@ export function DealCardView({ deal, slaHours, dragging }: { deal: BoardDeal; sl
       </div>
       <div className="font-medium leading-snug">{deal.title}</div>
       {deal.contact.company && deal.contact.company !== deal.title && (
-        <div className="text-xs text-slate-500">{deal.contact.company}</div>
+        <div className="text-xs text-cocoa-soft">{deal.contact.company}</div>
       )}
       {(deal.spaceType || deal.cleanTypes.length > 0) && (
         <div className="mt-1 flex flex-wrap gap-1">
           {[deal.spaceType, ...deal.cleanTypes].filter(Boolean).map((t) => (
-            <span key={t} className="rounded bg-slate-100 px-1.5 text-xs text-slate-600">{t}</span>
+            <span key={t} className="rounded bg-cream-dark px-1.5 text-xs text-cocoa-soft">{t}</span>
           ))}
         </div>
       )}
-      <div className="mt-2 flex items-center gap-2 text-xs text-slate-500">
-        {value != null && <span className="font-semibold text-slate-800">{rm.format(value)}</span>}
+      <div className="mt-2 flex items-center gap-2 text-xs text-cocoa-soft">
+        {value != null && <span className="font-semibold text-cocoa">{rm.format(value)}</span>}
         {deal.siteVisitAt && <span>📅 {format(new Date(deal.siteVisitAt), "EEE d MMM, HH:mm")}</span>}
         {deal.owner && (
-          <span className="ml-auto grid size-6 place-items-center rounded-full bg-teal-100 font-medium text-teal-800" title={deal.owner.name}>
+          <span className="ml-auto grid size-6 place-items-center rounded-full bg-sun font-semibold text-cocoa" title={deal.owner.name}>
             {deal.owner.name.slice(0, 2).toUpperCase()}
           </span>
         )}
