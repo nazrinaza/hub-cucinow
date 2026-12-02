@@ -73,3 +73,6 @@ export type ChannelRow = {
 };
 
 export type QuickReply = { id: string; shortcut: string; title: string; body: string };
+
+export type Role = "OWNER" | "ADMIN" | "AGENT";
+export type TeamMember = { id: string; name: string; email: string; role: Role; isActive: boolean; createdAt: string };

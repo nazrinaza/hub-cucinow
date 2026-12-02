@@ -12,6 +12,7 @@ const LINKS = [
   { href: "/inbox", label: "Inbox", icon: "✉" },
   { href: "/settings/quick-replies", label: "Replies", icon: "⚡" },
   { href: "/settings/channels", label: "Channels", icon: "⚙" },
+  { href: "/settings/team", label: "Team", icon: "👥" },
 ];
 
 const DOT: Record<ChannelRow["status"], string> = {
