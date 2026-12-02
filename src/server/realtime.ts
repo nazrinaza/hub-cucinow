@@ -6,7 +6,12 @@ import { env } from "./env";
 import { ROOM_STAFF } from "./constants";
 
 export type RealtimeEvent =
-  | { type: "message.created"; conversationId: string }
+  | {
+      type: "message.created";
+      conversationId: string;
+      /** Only set for customer messages, so browsers can alert without another request. */
+      inbound?: { from: string; preview: string; assigneeId: string | null };
+    }
   | { type: "message.status"; conversationId: string; messageId: string; status: string }
   | { type: "conversation.updated"; conversationId: string }
   | { type: "deal.changed"; dealId: string }

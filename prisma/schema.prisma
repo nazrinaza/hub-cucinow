@@ -95,6 +95,7 @@ model User {
   deals         Deal[]
   messages      Message[]
   dealEvents    DealEvent[]
+  quickReplies  QuickReply[]
 }
 
 model Channel {
@@ -277,4 +278,19 @@ model InboundEvent {
   createdAt   DateTime  @default(now())
 
   @@unique([provider, externalId])
+}
+
+/// Saved answers staff insert in the reply box by typing "/shortcut". Shared by the whole team.
+model QuickReply {
+  id          String   @id @default(cuid())
+  /// lowercase letters, digits and dashes, e.g. "harga"
+  shortcut    String   @unique
+  title       String
+  /// may contain {name} (customer's first name) and {agent} (sender's name)
+  body        String
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  createdBy User? @relation(fields: [createdById], references: [id], onDelete: SetNull)
 }

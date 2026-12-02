@@ -43,6 +43,8 @@ export type ConversationRow = {
   lastMessageText: string | null;
   lastMessageAt: string | null;
   waiting: boolean;
+  /** Customer's last message time while it still has no reply after it. */
+  waitingSince: string | null;
 };
 
 export type ChatMessage = {
@@ -69,3 +71,5 @@ export type ChannelRow = {
   status: "PENDING" | "CONNECTED" | "DISCONNECTED" | "LOGGED_OUT" | "ERROR";
   displayId: string | null;
 };
+
+export type QuickReply = { id: string; shortcut: string; title: string; body: string };

@@ -87,11 +87,19 @@ export async function processMessage(channelId: string, channelType: ChannelType
         await tx.conversation.update({ where: { id: conversation.id }, data: { assigneeId: deal.ownerId } });
       }
     }
-    return { conversationId: conversation.id, dealId };
+    const inbound = m.fromMe
+      ? undefined
+      : {
+          from: m.sender.displayName ?? m.sender.phone ?? "Customer",
+          preview: preview.slice(0, 120),
+          assigneeId: (await tx.conversation.findUnique({ where: { id: conversation.id }, select: { assigneeId: true } }))
+            ?.assigneeId ?? null,
+        };
+    return { conversationId: conversation.id, dealId, inbound };
   });
 
   if (result) {
-    emit({ type: "message.created", conversationId: result.conversationId });
+    emit({ type: "message.created", conversationId: result.conversationId, inbound: result.inbound });
     emit({ type: "conversation.updated", conversationId: result.conversationId });
     if (result.dealId) emit({ type: "deal.changed", dealId: result.dealId });
   }

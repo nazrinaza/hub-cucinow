@@ -10,6 +10,7 @@ import type { ChannelRow } from "@/lib/types";
 const LINKS = [
   { href: "/board", label: "Board", icon: "▦" },
   { href: "/inbox", label: "Inbox", icon: "✉" },
+  { href: "/settings/quick-replies", label: "Replies", icon: "⚡" },
   { href: "/settings/channels", label: "Channels", icon: "⚙" },
 ];
 

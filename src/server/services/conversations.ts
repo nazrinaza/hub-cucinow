@@ -10,6 +10,7 @@ export const conversationRowInclude = {
 type Row = Prisma.ConversationGetPayload<{ include: typeof conversationRowInclude }>;
 
 export function toConversationRow(c: Row): ConversationRow {
+  const waiting = !!c.lastInboundAt && (!c.lastOutboundAt || c.lastOutboundAt < c.lastInboundAt);
   return {
     id: c.id,
     channel: c.channel,
@@ -19,6 +20,7 @@ export function toConversationRow(c: Row): ConversationRow {
     unreadCount: c.unreadCount,
     lastMessageText: c.lastMessageText,
     lastMessageAt: c.lastMessageAt?.toISOString() ?? null,
-    waiting: !!c.lastInboundAt && (!c.lastOutboundAt || c.lastOutboundAt < c.lastInboundAt),
+    waiting,
+    waitingSince: waiting ? c.lastInboundAt!.toISOString() : null,
   };
 }
