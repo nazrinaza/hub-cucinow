@@ -4,6 +4,7 @@ import { emit } from "../realtime";
 import type { NormalizedMessage, NormalizedStatus } from "../channels/types";
 import { ensureLeadDeal } from "./deals";
 import { HIDDEN_NUMBER_LABEL } from "../../lib/phone";
+import { sourceFromFirstMessage } from "../../lib/sources";
 
 /**
  * Store one message (either direction) and keep contact / conversation / deal in sync.
@@ -80,7 +81,7 @@ export async function processMessage(channelId: string, channelType: ChannelType
       const deal = await ensureLeadDeal(tx, {
         contactId,
         title: m.sender.displayName ?? m.sender.phone ?? HIDDEN_NUMBER_LABEL,
-        source: channelType,
+        source: sourceFromFirstMessage(m.text, channelType), // only used if this creates a new card
         preferredOwnerId: conversation.assigneeId,
       });
       if (deal.created) dealId = deal.dealId;

@@ -7,6 +7,7 @@ import { format } from "date-fns";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { contactLabel, formatPhone } from "@/lib/phone";
+import { sourceInfo } from "@/lib/sources";
 
 type DealDetail = {
   id: string;
@@ -92,7 +93,7 @@ export function DealDrawer({ dealId, conversationId, onClose }: { dealId: string
         <header className="sticky top-0 flex items-center gap-2 border-b border-cocoa/10 bg-white px-4 py-3">
           <div className="min-w-0">
             <div className="truncate font-semibold">{deal?.title ?? "Loading…"}</div>
-            {deal && <div className="text-xs text-cocoa-soft">{deal.stage.name} · from {deal.source.toLowerCase().replace("_", " ")}</div>}
+            {deal && <div className="text-xs text-cocoa-soft">{deal.stage.name} · from {sourceInfo(deal.source).name}</div>}
           </div>
           <button onClick={onClose} className="btn ml-auto" aria-label="Close">✕</button>
         </header>

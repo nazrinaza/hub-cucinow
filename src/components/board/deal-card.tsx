@@ -5,23 +5,14 @@ import { CSS } from "@dnd-kit/utilities";
 import { format, formatDistanceToNowStrict } from "date-fns";
 import { rm } from "@/lib/api";
 import type { BoardDeal } from "@/lib/types";
-
-const SOURCE: Record<string, { label: string; cls: string }> = {
-  WHATSAPP_UNOFFICIAL: { label: "WA", cls: "bg-green-100 text-green-800" },
-  WHATSAPP_CLOUD: { label: "WA", cls: "bg-green-100 text-green-800" },
-  INSTAGRAM: { label: "IG", cls: "bg-pink-100 text-pink-800" },
-  THREADS: { label: "Threads", cls: "bg-cream-dark text-cocoa" },
-  TIKTOK: { label: "TikTok", cls: "bg-slate-900 text-white" },
-  WEB_FORM: { label: "Web", cls: "bg-blue-100 text-blue-800" },
-  MANUAL: { label: "Manual", cls: "bg-cream-dark text-cocoa-soft" },
-};
+import { sourceInfo } from "@/lib/sources";
 
 export function isOverdue(deal: BoardDeal, slaHours: number | null) {
   return slaHours != null && Date.now() - new Date(deal.stageEnteredAt).getTime() > slaHours * 3600_000;
 }
 
 export function DealCardView({ deal, slaHours, dragging }: { deal: BoardDeal; slaHours: number | null; dragging?: boolean }) {
-  const src = SOURCE[deal.source] ?? SOURCE.MANUAL;
+  const src = sourceInfo(deal.source);
   const overdue = isOverdue(deal, slaHours);
   const value = deal.quoteAmountRm ?? deal.valueRm;
 
@@ -30,7 +21,7 @@ export function DealCardView({ deal, slaHours, dragging }: { deal: BoardDeal; sl
       className={`rounded-xl border bg-white p-3 text-sm shadow-sm ${overdue ? "border-red-400" : "border-cocoa/10"} ${dragging ? "rotate-2 shadow-lg" : ""}`}
     >
       <div className="mb-1 flex items-center gap-1.5 text-xs">
-        <span className={`rounded px-1.5 py-0.5 font-medium ${src.cls}`}>{src.label}</span>
+        <span className={`rounded px-1.5 py-0.5 font-medium ${src.cls}`}>{src.badge}</span>
         {deal.waitingSince && (
           <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-800" title="Customer is waiting for a reply">
             ⏳ {formatDistanceToNowStrict(new Date(deal.waitingSince))}
