@@ -3,7 +3,7 @@
 import { prisma } from "../db";
 import { emit } from "../realtime";
 import { enqueueSend } from "../queues";
-import { fillTemplate, firstName } from "@/lib/quick-replies";
+import { fillTemplate } from "@/lib/quick-replies";
 import { connectedWhatsApp, isValidPhone, openWhatsAppChat, waJid } from "./whatsapp-chat";
 
 export const FORM_REPLY_SHORTCUT = "borang";
@@ -28,7 +28,7 @@ export async function sendFormConfirmation(input: { contactId: string; phone: st
   if (!channel) return { sent: false, reason: "no-channel" };
 
   const jid = waJid(input.phone);
-  const text = fillTemplate(template.body, { name: firstName(input.name), agent: "CuciNow" });
+  const text = fillTemplate(template.body, { name: input.name, agent: "CuciNow" });
 
   const result = await prisma.$transaction(async (tx) => {
     // Serialise per phone number: two submits in the same second can't both pass the 24h check.

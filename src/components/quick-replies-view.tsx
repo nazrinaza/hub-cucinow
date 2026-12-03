@@ -35,7 +35,7 @@ export function QuickRepliesView() {
           <h1 className="mb-1 text-lg font-semibold">Quick replies</h1>
           <p className="text-sm text-cocoa-soft">
             In a chat, type <kbd className="rounded bg-cream-dark px-1">/</kbd> and the shortcut to insert a saved answer.
-            Use <code className="rounded bg-cream-dark px-1">{"{name}"}</code> for the customer&apos;s first name and{" "}
+            Use <code className="rounded bg-cream-dark px-1">{"{name}"}</code> for the customer&apos;s full name and{" "}
             <code className="rounded bg-cream-dark px-1">{"{agent}"}</code> for yours.
           </p>
         </div>
