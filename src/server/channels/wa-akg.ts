@@ -143,6 +143,12 @@ export function parseWaAkgMessage(p: WaAkgWebhook): NormalizedMessage | null {
   const text = typeof d.content === "string" ? d.content : typeof d.caption === "string" ? d.caption : undefined;
   const ts = Number(d.messageTimestamp);
 
+  const kind = KIND[rawType] ?? "OTHER";
+  const mediaUrl = typeof d.fileUrl === "string" ? d.fileUrl : undefined;
+  // Reactions, deletions, disappearing-message settings, history-sync markers… arrive as messages
+  // with no text and no file. They aren't something a customer said, so they must not become chats or leads.
+  if (!text?.trim() && !mediaUrl && (kind === "TEXT" || kind === "OTHER")) return null;
+
   return {
     externalMessageId: id,
     externalThreadId: jid,
@@ -152,9 +158,9 @@ export function parseWaAkgMessage(p: WaAkgWebhook): NormalizedMessage | null {
       displayName: !fromMe && typeof d.pushName === "string" ? d.pushName : undefined,
       phone: phoneFromJid(jid),
     },
-    kind: KIND[rawType] ?? "OTHER",
+    kind,
     text,
-    mediaUrl: typeof d.fileUrl === "string" ? d.fileUrl : undefined,
+    mediaUrl,
     sentAt: Number.isFinite(ts) && ts > 0 ? new Date(ts * 1000) : new Date(p.timestamp),
   };
 }

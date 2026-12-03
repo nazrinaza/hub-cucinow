@@ -3,6 +3,7 @@ import { prisma } from "../db";
 import { emit } from "../realtime";
 import type { NormalizedMessage, NormalizedStatus } from "../channels/types";
 import { ensureLeadDeal } from "./deals";
+import { HIDDEN_NUMBER_LABEL } from "../../lib/phone";
 
 /**
  * Store one message (either direction) and keep contact / conversation / deal in sync.
@@ -78,7 +79,7 @@ export async function processMessage(channelId: string, channelType: ChannelType
     if (!m.fromMe) {
       const deal = await ensureLeadDeal(tx, {
         contactId,
-        title: m.sender.displayName ?? m.sender.phone ?? "New enquiry",
+        title: m.sender.displayName ?? m.sender.phone ?? HIDDEN_NUMBER_LABEL,
         source: channelType,
         preferredOwnerId: conversation.assigneeId,
       });

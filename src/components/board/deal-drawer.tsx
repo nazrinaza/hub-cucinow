@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { format } from "date-fns";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import { formatPhone } from "@/lib/phone";
+import { contactLabel, formatPhone } from "@/lib/phone";
 
 type DealDetail = {
   id: string;
@@ -87,7 +87,7 @@ export function DealDrawer({ dealId, conversationId, onClose }: { dealId: string
         {deal && (
           <div className="space-y-5 p-4">
             <section className="rounded-xl bg-cream p-3 text-sm">
-              <div className="font-medium">{deal.contact.name ?? "Unknown"}</div>
+              <div className="font-medium">{contactLabel(deal.contact)}</div>
               {deal.contact.company && <div className="text-cocoa-soft">{deal.contact.company}</div>}
               {deal.contact.phone && (
                 <a className="text-cocoa underline" href={`tel:+${deal.contact.phone}`}>{formatPhone(deal.contact.phone)}</a>
