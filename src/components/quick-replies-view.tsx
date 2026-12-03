@@ -6,6 +6,12 @@ import { api } from "@/lib/api";
 import type { QuickReply } from "@/lib/types";
 
 type Draft = { id?: string; shortcut: string; title: string; body: string };
+// Replies the hub sends by itself (see server/services/form-confirmation.ts).
+const AUTO: Record<string, string> = {
+  borang: "Sent automatically to website form leads",
+  webchat: "Sent automatically to website WhatsApp popup leads · {message} = their question",
+};
+
 const EMPTY: Draft = { shortcut: "", title: "", body: "" };
 
 export function QuickRepliesView() {
@@ -104,9 +110,9 @@ export function QuickRepliesView() {
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded bg-sun px-1.5 py-0.5 font-mono text-xs font-semibold">/{r.shortcut}</span>
               <span className="font-medium">{r.title}</span>
-              {r.shortcut === "borang" && (
+              {AUTO[r.shortcut] && (
                 <span className="rounded bg-green-100 px-1.5 py-0.5 text-xs text-green-800" title="Delete it to turn the auto-reply off">
-                  🤖 Sent automatically to website form leads
+                  🤖 {AUTO[r.shortcut]}
                 </span>
               )}
               <span className="ml-auto flex gap-2">

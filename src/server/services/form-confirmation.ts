@@ -1,5 +1,6 @@
-// Website form → one automatic WhatsApp confirmation from the official number.
-// The text is the quick reply "/borang" (Settings › Quick replies). Delete it to switch this off.
+// Automatic WhatsApp messages from the official number, for website leads:
+//   /borang  → "Book a free site visit" form        /webchat → "WhatsApp us" popup on the website
+// The text is that quick reply (Settings › Quick replies). Delete it to switch that auto-reply off.
 import { prisma } from "../db";
 import { emit } from "../realtime";
 import { enqueueSend } from "../queues";
@@ -7,6 +8,7 @@ import { fillTemplate } from "@/lib/quick-replies";
 import { connectedWhatsApp, isValidPhone, openWhatsAppChat, waJid } from "./whatsapp-chat";
 
 export const FORM_REPLY_SHORTCUT = "borang";
+export const WEBCHAT_REPLY_SHORTCUT = "webchat";
 const COOLDOWN_MS = 24 * 3600_000;
 
 export type ConfirmResult =
@@ -18,17 +20,23 @@ export type ConfirmResult =
  * At most one automatic message per number per 24h, so double-submits or a stranger's
  * number typed into the form can't make our number send repeatedly.
  */
-export async function sendFormConfirmation(input: { contactId: string; phone: string; name: string }): Promise<ConfirmResult> {
+export function sendFormConfirmation(input: { contactId: string; phone: string; name: string }) {
+  return sendAutoReply({ ...input, shortcut: FORM_REPLY_SHORTCUT });
+}
+
+export async function sendAutoReply(input: {
+  contactId: string; phone: string; name: string; shortcut: string; message?: string;
+}): Promise<ConfirmResult> {
   if (!isValidPhone(input.phone)) return { sent: false, reason: "bad-phone" };
 
-  const template = await prisma.quickReply.findUnique({ where: { shortcut: FORM_REPLY_SHORTCUT } });
+  const template = await prisma.quickReply.findUnique({ where: { shortcut: input.shortcut } });
   if (!template) return { sent: false, reason: "no-template" };
 
   const channel = await connectedWhatsApp();
   if (!channel) return { sent: false, reason: "no-channel" };
 
   const jid = waJid(input.phone);
-  const text = fillTemplate(template.body, { name: input.name, agent: "CuciNow" });
+  const text = fillTemplate(template.body, { name: input.name, agent: "CuciNow", message: input.message });
 
   const result = await prisma.$transaction(async (tx) => {
     // Serialise per phone number: two submits in the same second can't both pass the 24h check.

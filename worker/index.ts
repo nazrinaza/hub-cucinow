@@ -67,7 +67,12 @@ const outbound: Worker<OutboundJob> = new Worker<OutboundJob>(
       }
       await prisma.conversation.update({
         where: { id: conversation.id },
-        data: { lastOutboundAt: new Date(), lastMessageAt: new Date(), lastMessageText: msg.text.slice(0, 200) },
+        data: {
+          // An automatic message is not a staff reply: keep the chat "waiting" until a person answers.
+          ...(!msg.isAutomated && { lastOutboundAt: new Date() }),
+          lastMessageAt: new Date(),
+          lastMessageText: msg.text.slice(0, 200),
+        },
       });
       emit({ type: "message.status", conversationId: conversation.id, messageId: msg.id, status: "SENT" });
       emit({ type: "conversation.updated", conversationId: conversation.id });
