@@ -4,6 +4,7 @@ import { prisma } from "../db";
 import { emit } from "../realtime";
 import { enqueueSend } from "../queues";
 import { fillTemplate, firstName } from "@/lib/quick-replies";
+import { connectedWhatsApp, isValidPhone, openWhatsAppChat, waJid } from "./whatsapp-chat";
 
 export const FORM_REPLY_SHORTCUT = "borang";
 const COOLDOWN_MS = 24 * 3600_000;
@@ -18,18 +19,15 @@ export type ConfirmResult =
  * number typed into the form can't make our number send repeatedly.
  */
 export async function sendFormConfirmation(input: { contactId: string; phone: string; name: string }): Promise<ConfirmResult> {
-  if (!/^\d{9,15}$/.test(input.phone)) return { sent: false, reason: "bad-phone" };
+  if (!isValidPhone(input.phone)) return { sent: false, reason: "bad-phone" };
 
   const template = await prisma.quickReply.findUnique({ where: { shortcut: FORM_REPLY_SHORTCUT } });
   if (!template) return { sent: false, reason: "no-template" };
 
-  const channel = await prisma.channel.findFirst({
-    where: { type: "WHATSAPP_UNOFFICIAL", status: "CONNECTED", externalAccountId: { not: null } },
-    orderBy: { createdAt: "asc" },
-  });
+  const channel = await connectedWhatsApp();
   if (!channel) return { sent: false, reason: "no-channel" };
 
-  const jid = `${input.phone}@s.whatsapp.net`;
+  const jid = waJid(input.phone);
   const text = fillTemplate(template.body, { name: firstName(input.name), agent: "CuciNow" });
 
   const result = await prisma.$transaction(async (tx) => {
@@ -46,17 +44,7 @@ export async function sendFormConfirmation(input: { contactId: string; phone: st
     });
     if (recent) return null;
 
-    // Same identity row an inbound reply will look up, so the customer's answer lands in this chat.
-    await tx.contactIdentity.upsert({
-      where: { channelType_externalId: { channelType: channel.type, externalId: jid } },
-      create: { contactId: input.contactId, channelType: channel.type, externalId: jid },
-      update: {},
-    });
-    const conversation = await tx.conversation.upsert({
-      where: { channelId_externalThreadId: { channelId: channel.id, externalThreadId: jid } },
-      create: { channelId: channel.id, contactId: input.contactId, externalThreadId: jid },
-      update: { status: "OPEN" },
-    });
+    const conversation = await openWhatsAppChat(tx, channel, input.contactId, input.phone);
     const msg = await tx.message.create({
       data: { conversationId: conversation.id, direction: "OUT", kind: "TEXT", text, status: "QUEUED", isAutomated: true },
     });

@@ -4,6 +4,7 @@ import { prisma } from "@/server/db";
 import { env } from "@/server/env";
 import { emit } from "@/server/realtime";
 import { ensureLeadDeal } from "@/server/services/deals";
+import { isValidPhone } from "@/server/services/whatsapp-chat";
 import { sendFormConfirmation, type ConfirmResult } from "@/server/services/form-confirmation";
 import { normalizeMyPhone } from "@/lib/phone";
 
@@ -34,6 +35,10 @@ export async function POST(req: Request) {
   if (!parsed.success) return Response.json({ error: "invalid", details: parsed.error.issues }, { status: 400 });
   const f = parsed.data;
   const phone = normalizeMyPhone(f.phone);
+  // Must look like a real number: an empty or junk value would merge unrelated leads into one contact.
+  if (!isValidPhone(phone)) {
+    return Response.json({ error: "invalid", details: [{ path: ["phone"], message: "Not a valid phone number" }] }, { status: 400 });
+  }
   const visit = f.preferredAt && !Number.isNaN(Date.parse(f.preferredAt)) ? new Date(f.preferredAt) : null;
 
   const { deal, contactId } = await prisma.$transaction(async (tx) => {

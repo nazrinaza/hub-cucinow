@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { format } from "date-fns";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
@@ -29,6 +30,7 @@ const toLocalInput = (iso: string | null) => (iso ? format(new Date(iso), "yyyy-
 
 export function DealDrawer({ dealId, conversationId, onClose }: { dealId: string; conversationId: string | null; onClose: () => void }) {
   const qc = useQueryClient();
+  const router = useRouter();
   const { data: deal } = useQuery({ queryKey: ["deal", dealId], queryFn: () => api<DealDetail>(`/api/deals/${dealId}`) });
   const { data: users } = useQuery({ queryKey: ["users"], queryFn: () => api<{ id: string; name: string }[]>("/api/users") });
 
@@ -37,6 +39,15 @@ export function DealDrawer({ dealId, conversationId, onClose }: { dealId: string
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["deal", dealId] });
       qc.invalidateQueries({ queryKey: ["board"] });
+    },
+  });
+
+  // No chat yet (e.g. a website lead): open one on our WhatsApp line, then jump to it.
+  const startChat = useMutation({
+    mutationFn: (contactId: string) => api<{ conversationId: string }>(`/api/contacts/${contactId}/chat`, { method: "POST" }),
+    onSuccess: ({ conversationId: id }) => {
+      qc.invalidateQueries({ queryKey: ["board"] });
+      router.push(`/inbox?c=${id}`);
     },
   });
 
@@ -81,8 +92,23 @@ export function DealDrawer({ dealId, conversationId, onClose }: { dealId: string
               {deal.contact.phone && (
                 <a className="text-cocoa underline" href={`tel:+${deal.contact.phone}`}>{formatPhone(deal.contact.phone)}</a>
               )}
-              {conversationId && (
+              {conversationId ? (
                 <Link href={`/inbox?c=${conversationId}`} className="btn-primary mt-2 w-full">💬 Open chat</Link>
+              ) : (
+                deal.contact.phone && (
+                  <button
+                    type="button"
+                    className="btn-primary mt-2 w-full"
+                    disabled={startChat.isPending}
+                    onClick={() => startChat.mutate(deal.contact.id)}
+                  >
+                    {startChat.isPending ? "Opening…" : "💬 Start WhatsApp chat"}
+                  </button>
+                )
+              )}
+              {startChat.error && <p className="mt-1 text-xs text-red-600">{(startChat.error as Error).message}</p>}
+              {!conversationId && !deal.contact.phone && (
+                <p className="mt-1 text-xs text-cocoa-soft">No phone number — add one to start a WhatsApp chat.</p>
               )}
             </section>
 
