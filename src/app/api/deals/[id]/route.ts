@@ -59,3 +59,22 @@ export const PATCH = route(async (req, { params }: Ctx) => {
   emit({ type: "deal.changed", dealId: id });
   return json({ ok: true });
 });
+
+// Owner/Admin only. ?withChat=1 also removes the customer: contact, WhatsApp chats and messages
+// (cascade). Without it only the card and its timeline go; the chat stays in the Inbox.
+// Permanent. If the customer messages again, a fresh card is created.
+export const DELETE = route(async (req, { params }: Ctx) => {
+  const user = await requireUser("OWNER", "ADMIN");
+  const { id } = await params;
+  const withChat = new URL(req.url).searchParams.get("withChat") === "1";
+
+  const deal = await prisma.deal.findUnique({ where: { id }, select: { id: true, contactId: true, title: true } });
+  if (!deal) throw new HttpError(404, "NOT_FOUND", "Deal not found");
+
+  if (withChat) await prisma.contact.delete({ where: { id: deal.contactId } });
+  else await prisma.deal.delete({ where: { id } });
+  console.log(`[deals] ${user.email} deleted "${deal.title}"${withChat ? " with contact and chats" : ""}`);
+
+  emit({ type: "deal.changed", dealId: id });
+  return json({ ok: true });
+});

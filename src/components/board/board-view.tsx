@@ -14,6 +14,10 @@ import { DealDrawer } from "./deal-drawer";
 
 type Columns = Record<string, BoardDeal[]>;
 
+// Cards whose WhatsApp number is hidden (@lid) have no phone. Hidden by default, per browser.
+const HIDE_KEY = "crm.board.hideHiddenNumbers";
+const isHiddenNumber = (d: BoardDeal) => !d.contact.phone;
+
 export function BoardView() {
   const qc = useQueryClient();
   const [q, setQ] = useState("");
@@ -31,11 +35,23 @@ export function BoardView() {
   const [showNew, setShowNew] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const searchTimer = useRef<number | undefined>(undefined);
+  const [hideHidden, setHideHidden] = useState(() => typeof window === "undefined" || localStorage.getItem(HIDE_KEY) !== "off");
+  const hiddenCount = useMemo(
+    () => (data?.stages ?? []).reduce((n, s) => n + s.deals.filter(isHiddenNumber).length, 0),
+    [data],
+  );
 
   useEffect(() => {
     // Ignore server refreshes mid-drag; they are applied after the drop.
-    if (data && !dragging.current) setCols(Object.fromEntries(data.stages.map((s) => [s.id, s.deals])));
-  }, [data]);
+    if (data && !dragging.current) {
+      setCols(Object.fromEntries(data.stages.map((s) => [s.id, hideHidden ? s.deals.filter((d) => !isHiddenNumber(d)) : s.deals])));
+    }
+  }, [data, hideHidden]);
+
+  function toggleHidden() {
+    localStorage.setItem(HIDE_KEY, hideHidden ? "off" : "on");
+    setHideHidden(!hideHidden);
+  }
 
   const stages = useMemo(() => data?.stages ?? [], [data]);
   const stageById = useMemo(() => new Map(stages.map((s) => [s.id, s])), [stages]);
@@ -128,7 +144,13 @@ export function BoardView() {
             searchTimer.current = window.setTimeout(() => setQ(v), 300); // debounce
           }}
         />
-        <button className="btn-primary ml-auto" onClick={() => setShowNew(true)}>+ New lead</button>
+        {hiddenCount > 0 && (
+          <button className="ml-auto rounded-full bg-cream-dark px-3 py-1 text-xs text-cocoa-soft hover:bg-cream" onClick={toggleHidden}
+            title="Chats where WhatsApp hides the customer's number">
+            {hideHidden ? `🙈 ${hiddenCount} hidden-number card${hiddenCount > 1 ? "s" : ""} hidden · Show` : "Hide hidden-number cards"}
+          </button>
+        )}
+        <button className={`btn-primary ${hiddenCount > 0 ? "" : "ml-auto"}`} onClick={() => setShowNew(true)}>+ New lead</button>
       </header>
 
       {toast && (

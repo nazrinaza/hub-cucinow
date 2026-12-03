@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { format } from "date-fns";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
@@ -33,6 +34,18 @@ export function DealDrawer({ dealId, conversationId, onClose }: { dealId: string
   const router = useRouter();
   const { data: deal } = useQuery({ queryKey: ["deal", dealId], queryFn: () => api<DealDetail>(`/api/deals/${dealId}`) });
   const { data: users } = useQuery({ queryKey: ["users"], queryFn: () => api<{ id: string; name: string }[]>("/api/users") });
+  const { data: me } = useQuery({ queryKey: ["me"], queryFn: () => api<{ role: string }>("/api/me") });
+  const canDelete = me?.role === "OWNER" || me?.role === "ADMIN";
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [withChat, setWithChat] = useState(false);
+  const remove = useMutation({
+    mutationFn: () => api(`/api/deals/${dealId}${withChat ? "?withChat=1" : ""}`, { method: "DELETE" }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["board"] });
+      qc.invalidateQueries({ queryKey: ["conversations"] });
+      onClose();
+    },
+  });
 
   const save = useMutation({
     mutationFn: (body: Record<string, unknown>) => api(`/api/deals/${dealId}`, { method: "PATCH", json: body }),
@@ -151,6 +164,36 @@ export function DealDrawer({ dealId, conversationId, onClose }: { dealId: string
                 ))}
               </ol>
             </section>
+
+            {canDelete && (
+              <section className="border-t border-cocoa/10 pt-4">
+                {!confirmDelete ? (
+                  <button type="button" className="text-sm text-red-600 underline" onClick={() => setConfirmDelete(true)}>
+                    🗑 Delete card
+                  </button>
+                ) : (
+                  <div className="space-y-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+                    <p className="font-medium">Delete “{deal.title}” permanently? This can&apos;t be undone.</p>
+                    <label className="flex items-start gap-2">
+                      <input type="checkbox" checked={withChat} onChange={(e) => setWithChat(e.target.checked)} className="mt-0.5" />
+                      <span>Also delete this customer&apos;s WhatsApp chat and contact details (for spam or tests).</span>
+                    </label>
+                    {remove.error && <p className="text-red-600">{(remove.error as Error).message}</p>}
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        className="inline-flex min-h-9 items-center rounded-lg bg-red-600 px-3 font-semibold text-white disabled:opacity-50"
+                        disabled={remove.isPending}
+                        onClick={() => remove.mutate()}
+                      >
+                        {remove.isPending ? "Deleting…" : "Delete permanently"}
+                      </button>
+                      <button type="button" className="btn" onClick={() => { setConfirmDelete(false); setWithChat(false); }}>Cancel</button>
+                    </div>
+                  </div>
+                )}
+              </section>
+            )}
           </div>
         )}
       </aside>
