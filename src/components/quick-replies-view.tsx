@@ -42,7 +42,8 @@ export function QuickRepliesView() {
           <p className="text-sm text-cocoa-soft">
             In a chat, type <kbd className="rounded bg-cream-dark px-1">/</kbd> and the shortcut to insert a saved answer.
             Use <code className="rounded bg-cream-dark px-1">{"{name}"}</code> for the customer&apos;s full name and{" "}
-            <code className="rounded bg-cream-dark px-1">{"{agent}"}</code> for yours.
+            <code className="rounded bg-cream-dark px-1">{"{agent}"}</code> for yours and{" "}
+            <code className="rounded bg-cream-dark px-1">{"{message}"}</code> for the customer&apos;s latest question.
           </p>
         </div>
         {!draft && <button className="btn-primary ml-auto" onClick={() => setDraft(EMPTY)}>+ New reply</button>}

@@ -6,7 +6,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format, formatDistanceToNowStrict, isToday } from "date-fns";
 import { api } from "@/lib/api";
 import { contactLabel, formatPhone } from "@/lib/phone";
-import { fillTemplate } from "@/lib/quick-replies";
+import { fillTemplate, lastCustomerMessage } from "@/lib/quick-replies";
+import { WEBSITE_MESSAGE_PREFIX } from "@/lib/sources";
 import { notificationsSupported, setSoundEnabled, soundEnabled, unlockAudio, playChime } from "@/lib/alerts";
 import type { ChatMessage, ConversationDetail, ConversationRow, QuickReply } from "@/lib/types";
 
@@ -154,7 +155,11 @@ function Thread({ id, onBack }: { id: string; onBack: () => void }) {
 
   function insert(r: QuickReply) {
     if (!slash || !conv) return;
-    const filled = fillTemplate(r.body, { name: conv.contact.name ?? undefined, agent: me?.name });
+    const filled = fillTemplate(r.body, {
+      name: conv.contact.name ?? undefined,
+      agent: me?.name,
+      message: lastCustomerMessage(conv.messages, WEBSITE_MESSAGE_PREFIX),
+    });
     const next = text.slice(0, slash.start) + filled + text.slice(caret);
     const pos = slash.start + filled.length;
     edit(next, pos);

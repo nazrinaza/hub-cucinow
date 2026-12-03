@@ -28,3 +28,6 @@ export function sourceFromFirstMessage(text: string | undefined, fallback: strin
   if (!text) return fallback;
   return PREFILL_TAGS.find((t) => t.pattern.test(text))?.source ?? fallback;
 }
+
+/** A question typed in the website popup is stored in the WhatsApp chat with this prefix. */
+export const WEBSITE_MESSAGE_PREFIX = "🌐 Website: ";

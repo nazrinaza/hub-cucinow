@@ -11,3 +11,14 @@ export function fillTemplate(body: string, vars: { name?: string; agent?: string
     return v ? space + v : "";
   });
 }
+
+/**
+ * {message} when staff insert a reply in the Inbox: the customer's latest question from the
+ * website popup, or else their latest text message in this chat.
+ */
+export function lastCustomerMessage(messages: { direction: "IN" | "OUT"; text: string | null }[], websitePrefix: string) {
+  const incoming = messages.filter((m) => m.direction === "IN" && m.text?.trim());
+  const fromWebsite = incoming.findLast((m) => m.text!.startsWith(websitePrefix));
+  if (fromWebsite) return fromWebsite.text!.slice(websitePrefix.length).trim();
+  return incoming.at(-1)?.text?.trim();
+}

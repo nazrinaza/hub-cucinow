@@ -1,14 +1,15 @@
 /*
  * (ASCII only on purpose: non-ASCII text is written as \u escapes so it shows correctly
- *  however the file is served.)
- * CuciNow "WhatsApp us" popup for cucinow.co.
+ *  however the file is served. Edit freely, then keep it ASCII.)
+ * CuciNow "WhatsApp us" popup for cucinow.co. Styled with cucinow.co's own tokens
+ * (Aptos/Inter, brand yellow #f5b800, ink #25282d, green #1d6b52, paper #fffdf8).
  *
  *   <script src="https://hub.cucinow.co/widget.js" defer></script>
  *
  * - Shows a floating WhatsApp button (add data-button="none" to the script tag to hide it).
- * - Any link to wa.me/601112428593 or api.whatsapp.com on the page opens this popup instead,
+ * - Any link to wa.me / api.whatsapp.com on the page opens this popup instead,
  *   and so does any element with the attribute data-cucinow-wa, or window.CuciNowWA.open().
- * - The visitor leaves name, WhatsApp number and question; the hub creates the lead and
+ * - The visitor leaves name, WhatsApp number and message; the hub creates the lead and
  *   WhatsApps them from 011-1242 8593. If this script fails to load, the old links still work.
  */
 (function () {
@@ -17,33 +18,38 @@
   var HUB = script ? new URL(script.src).origin : "https://hub.cucinow.co";
   var showButton = !script || script.getAttribute("data-button") !== "none";
 
+  // Same values as cucinow.co's :root.
   var css = "\
-:host{all:initial}\
-*{box-sizing:border-box;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}\
-.fab{position:fixed;right:20px;bottom:20px;z-index:2147483000;display:flex;align-items:center;gap:8px;border:0;border-radius:999px;background:#128C7E;color:#fff;padding:12px 18px;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.2)}\
-.fab:hover{background:#0f7a6e}\
+:host{all:initial;--brand:#f5b800;--brand-bright:#ffc400;--ink:#25282d;--ink-soft:#4c5159;--paper:#fffdf8;--line:#dedbd2;--muted:#747a82;--green:#1d6b52;--field:#f8f6ef;--field-line:#d8d3c7}\
+*{box-sizing:border-box;font-family:'Aptos','Inter','Segoe UI',ui-sans-serif,system-ui,sans-serif}\
+.fab{position:fixed;right:20px;bottom:20px;z-index:2147483000;display:flex;align-items:center;gap:8px;border:0;border-radius:999px;background:var(--green);color:#fff;padding:13px 20px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 20px 60px #1c1e2233,0 4px 12px #1c1e2226;transition:transform .2s,background .2s}\
+.fab:hover{background:#185a45;transform:translateY(-2px)}\
 .fab svg{width:22px;height:22px}\
-.backdrop{position:fixed;inset:0;z-index:2147483001;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:flex-end;padding:16px}\
-@media (max-width:480px){.backdrop{align-items:flex-end;justify-content:center;padding:0}}\
-.panel{width:100%;max-width:360px;max-height:calc(100vh - 32px);overflow:auto;border-radius:18px;background:#fff;color:#4f200d;box-shadow:0 12px 40px rgba(0,0,0,.25)}\
-@media (max-width:480px){.panel{max-width:none;border-radius:18px 18px 0 0}}\
-.head{display:flex;align-items:center;gap:10px;background:#075E54;color:#fff;padding:14px 16px;border-radius:18px 18px 0 0}\
-.head b{font-size:16px}.head small{display:block;font-size:12px;opacity:.9}\
-.x{margin-left:auto;border:0;background:transparent;color:#fff;font-size:22px;line-height:1;cursor:pointer;padding:4px}\
-form,.done{padding:16px}\
-p.lead{margin:0 0 12px;font-size:14px;color:#7a5443}\
-label{display:block;margin:0 0 10px;font-size:13px;font-weight:600}\
-input,textarea{display:block;width:100%;margin-top:4px;border:1px solid rgba(79,32,13,.25);border-radius:10px;padding:10px 12px;font-size:15px;color:#4f200d;background:#fff;outline:none}\
-input:focus,textarea:focus{border-color:#ff9a00;box-shadow:0 0 0 3px rgba(255,154,0,.25)}\
-textarea{min-height:90px;resize:vertical}\
+.backdrop{position:fixed;inset:0;z-index:2147483001;background:#25282d59;display:flex;align-items:flex-end;justify-content:flex-end;padding:16px}\
+@media (max-width:480px){.backdrop{justify-content:center;padding:0}}\
+.panel{width:100%;max-width:370px;max-height:calc(100vh - 32px);overflow:auto;border:1px solid var(--line);border-radius:22px;background:var(--paper);color:var(--ink);box-shadow:0 20px 60px #1c1e2240}\
+@media (max-width:480px){.panel{max-width:none;border-radius:22px 22px 0 0}}\
+.head{display:flex;align-items:center;gap:10px;background:var(--green);color:#fff;padding:16px 18px;border-radius:21px 21px 0 0}\
+.head b{font-size:16px;font-weight:800}.head small{display:block;font-size:12px;opacity:.85;margin-top:2px}\
+.x{margin-left:auto;border:0;background:transparent;color:#fff;font-size:24px;line-height:1;cursor:pointer;padding:4px;border-radius:8px}\
+.x:hover{background:#ffffff26}\
+form,.done{padding:18px}\
+p.lead{margin:0 0 14px;font-size:14px;line-height:1.45;color:var(--ink-soft)}\
+label{display:grid;gap:6px;margin:0 0 12px;font-size:11px;font-weight:800;letter-spacing:.02em;color:var(--ink-soft);text-transform:uppercase}\
+input,textarea{display:block;width:100%;border:1px solid var(--field-line);border-radius:9px;padding:11px 12px;font-size:15px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--ink);background:var(--field);outline:none}\
+input::placeholder,textarea::placeholder{color:#a3a7ad}\
+input:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px #f5b80033}\
+textarea{min-height:96px;resize:vertical}\
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}\
-.send{width:100%;border:0;border-radius:10px;background:#ff9a00;color:#4f200d;padding:12px;font-size:15px;font-weight:700;cursor:pointer}\
-.send:hover{background:#e88b00}.send:disabled{opacity:.6;cursor:default}\
-.err{margin:0 0 10px;color:#b91c1c;font-size:13px}\
-.note{margin:10px 0 0;font-size:11px;color:#7a5443}\
-.done{text-align:center}.done .big{font-size:40px}.done h3{margin:6px 0;font-size:17px}.done p{margin:0 0 14px;font-size:14px;color:#7a5443}";
+.send{display:flex;width:100%;min-height:52px;align-items:center;justify-content:center;border:1px solid var(--brand);border-radius:14px;background:var(--brand);color:var(--ink);padding:12px 24px;font-size:15px;font-weight:800;cursor:pointer;transition:all .2s}\
+.send:hover{background:var(--brand-bright);border-color:var(--brand-bright)}.send:disabled{opacity:.6;cursor:default}\
+.err{margin:0 0 12px;padding:10px 12px;border-radius:9px;background:#fce8e6;color:#8a271f;font-size:13px}\
+.note{margin:12px 0 0;font-size:11px;line-height:1.4;color:var(--muted)}\
+.done{text-align:center}.done .big{font-size:40px}.done h3{margin:6px 0 8px;font-size:18px;font-weight:800}.done p{margin:0 0 16px;font-size:14px;line-height:1.45;color:var(--ink-soft)}";
 
   var WA_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z"/></svg>';
+  var HEAD_ICON = WA_ICON.replace("<svg", '<svg width="28" height="28"');
+  var SEND_LABEL = "Send to WhatsApp";
 
   var host = document.createElement("div");
   host.setAttribute("data-cucinow-widget", "");
@@ -56,8 +62,8 @@ textarea{min-height:90px;resize:vertical}\
     var fab = document.createElement("button");
     fab.className = "fab";
     fab.type = "button";
-    fab.setAttribute("aria-label", "WhatsApp CuciNow");
-    fab.innerHTML = WA_ICON + "<span>WhatsApp</span>";
+    fab.setAttribute("aria-label", "Chat with CuciNow on WhatsApp");
+    fab.innerHTML = WA_ICON + "<span>WhatsApp us</span>";
     fab.addEventListener("click", function () { open(); });
     root.appendChild(fab);
   }
@@ -80,6 +86,12 @@ textarea{min-height:90px;resize:vertical}\
     if (e.key === "Escape") close();
   }
 
+  function head(title, subtitle) {
+    return '<div class="head">' + HEAD_ICON +
+      '<div><b id="cn-title">' + title + "</b>" + (subtitle ? "<small>" + subtitle + "</small>" : "") + "</div>" +
+      '<button class="x" type="button" aria-label="Close">\u00d7</button></div>';
+  }
+
   function open() {
     if (panelEl) return;
     lastFocus = document.activeElement;
@@ -87,18 +99,16 @@ textarea{min-height:90px;resize:vertical}\
     panelEl.className = "backdrop";
     panelEl.innerHTML =
       '<div class="panel" role="dialog" aria-modal="true" aria-labelledby="cn-title">' +
-      '<div class="head">' + WA_ICON.replace("<svg", '<svg width="28" height="28"') +
-      '<div><b id="cn-title">WhatsApp CuciNow</b><small>Biasanya membalas dalam beberapa minit \u00b7 Usually replies in minutes</small></div>' +
-      '<button class="x" type="button" aria-label="Tutup / Close">\u00d7</button></div>' +
-      '<form novalidate>' +
-      '<p class="lead">Tinggalkan mesej, kami akan balas terus ke WhatsApp anda.<br>Leave a message and we\'ll reply on your WhatsApp.</p>' +
+      head("WhatsApp CuciNow", "We usually reply within minutes") +
+      "<form novalidate>" +
+      '<p class="lead">Leave us a message and we\'ll reply straight to your WhatsApp.</p>' +
       '<p class="err" role="alert" hidden></p>' +
-      '<label>Nama \u00b7 Name<input name="name" autocomplete="name" maxlength="80" required></label>' +
-      '<label>No. WhatsApp \u00b7 WhatsApp number<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="012-345 6789" maxlength="30" required></label>' +
-      '<label>Mesej \u00b7 Message<textarea name="message" maxlength="1000" placeholder="Cth: Nak sebut harga cuci pejabat 2,000 kaki persegi di Shah Alam" required></textarea></label>' +
+      '<label>Name<input name="name" autocomplete="name" maxlength="80" placeholder="Your name" required></label>' +
+      '<label>WhatsApp number<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="012-345 6789" maxlength="30" required></label>' +
+      '<label>Message<textarea name="message" maxlength="1000" placeholder="e.g. Quote for cleaning a 2,000 sq ft office in Shah Alam" required></textarea></label>' +
       '<div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>' +
-      '<button class="send" type="submit">Hantar ke WhatsApp \u00b7 Send</button>' +
-      '<p class="note">Dengan menghantar, anda bersetuju CuciNow menghubungi anda melalui WhatsApp.</p>' +
+      '<button class="send" type="submit">' + SEND_LABEL + "</button>" +
+      '<p class="note">By sending, you agree that CuciNow may contact you on WhatsApp.</p>' +
       "</form></div>";
     root.appendChild(panelEl);
 
@@ -111,6 +121,11 @@ textarea{min-height:90px;resize:vertical}\
     var btn = panelEl.querySelector(".send");
     form.elements.name.focus();
 
+    function showErr(m) {
+      err.textContent = m;
+      err.hidden = false;
+    }
+
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var data = {
@@ -121,11 +136,11 @@ textarea{min-height:90px;resize:vertical}\
         page: location.pathname,
       };
       if (!data.name || !data.phone || !data.message) {
-        showErr("Sila isi nama, nombor WhatsApp dan mesej. \u00b7 Please fill in all fields.");
+        showErr("Please fill in your name, WhatsApp number and message.");
         return;
       }
       btn.disabled = true;
-      btn.textContent = "Menghantar\u2026 \u00b7 Sending\u2026";
+      btn.textContent = "Sending\u2026";
       err.hidden = true;
 
       fetch(HUB + "/api/public/whatsapp-enquiry", {
@@ -135,29 +150,23 @@ textarea{min-height:90px;resize:vertical}\
       })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { ok: r.ok, b: b }; }); })
         .then(function (res) {
-          if (!res.ok) throw new Error(res.b.message || "Maaf, mesej tidak dapat dihantar. Cuba lagi. \u00b7 Sorry, please try again.");
+          if (!res.ok) throw new Error(res.b.message || "Sorry, your message couldn't be sent. Please try again.");
           var sentNow = res.b.whatsapp === "queued";
           panelEl.querySelector(".panel").innerHTML =
-            '<div class="head">' + WA_ICON.replace("<svg", '<svg width="28" height="28"') +
-            '<div><b>WhatsApp CuciNow</b></div><button class="x" type="button" aria-label="Tutup / Close">\u00d7</button></div>' +
-            '<div class="done"><div class="big">\u2705</div><h3>Terima kasih, ' + esc(data.name) + "!</h3><p>" +
+            head("WhatsApp CuciNow") +
+            '<div class="done"><div class="big">\u2705</div><h3>Thank you, ' + esc(data.name) + "!</h3><p>" +
             (sentNow
-              ? "Kami telah WhatsApp anda di <b>" + esc(data.phone) + "</b>. Sila semak WhatsApp anda.<br>We've messaged you on WhatsApp."
-              : "Pasukan kami akan WhatsApp anda di <b>" + esc(data.phone) + "</b> sebentar lagi.<br>Our team will WhatsApp you shortly.") +
-            '</p><button class="send" type="button">Tutup \u00b7 Close</button></div>';
+              ? "We've sent a WhatsApp message to <b>" + esc(data.phone) + "</b>. Please check your WhatsApp."
+              : "Our team will WhatsApp you at <b>" + esc(data.phone) + "</b> shortly.") +
+            '</p><button class="send" type="button">Close</button></div>';
           panelEl.querySelectorAll(".x, .done .send").forEach(function (b) { b.addEventListener("click", close); });
         })
         .catch(function (e2) {
           btn.disabled = false;
-          btn.textContent = "Hantar ke WhatsApp \u00b7 Send";
-          showErr(e2.message === "Failed to fetch" ? "Tiada sambungan. Cuba lagi. \u00b7 Connection problem, please try again." : e2.message);
+          btn.textContent = SEND_LABEL;
+          showErr(e2.message === "Failed to fetch" ? "Connection problem. Please try again." : e2.message);
         });
     });
-
-    function showErr(m) {
-      err.textContent = m;
-      err.hidden = false;
-    }
   }
 
   // Existing WhatsApp links and [data-cucinow-wa] elements open the popup instead.

@@ -10,6 +10,7 @@ import { connectedWhatsApp, isValidPhone, openWhatsAppChat } from "@/server/serv
 import { sendAutoReply, WEBCHAT_REPLY_SHORTCUT } from "@/server/services/form-confirmation";
 import { clientIp, underLimit } from "@/server/rate-limit";
 import { normalizeMyPhone } from "@/lib/phone";
+import { WEBSITE_MESSAGE_PREFIX } from "@/lib/sources";
 
 const SOURCE = "WEBSITE_WHATSAPP";
 
@@ -64,7 +65,7 @@ export async function POST(req: Request) {
 
   const channel = await connectedWhatsApp();
   const now = new Date();
-  const text = `🌐 Website: ${f.message}`;
+  const text = WEBSITE_MESSAGE_PREFIX + f.message;
 
   const saved = await prisma.$transaction(async (tx) => {
     const contact = await tx.contact.upsert({ where: { phone }, create: { phone, name: f.name }, update: {} });
