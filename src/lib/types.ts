@@ -57,6 +57,8 @@ export type ChatMessage = {
   error: string | null;
   createdAt: string;
   sentBy: { name: string } | null;
+  /** Sent by the hub itself (e.g. website-form confirmation), not typed by staff. */
+  isAutomated: boolean;
 };
 
 export type ConversationDetail = ConversationRow & {

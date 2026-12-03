@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { prisma } from "@/server/db";
 import { HttpError, json, requireUser, route, visibleTo } from "@/server/http";
-import { outboundQueue } from "@/server/queues";
+import { enqueueSend } from "@/server/queues";
 import { emit } from "@/server/realtime";
 
 const Body = z.object({ text: z.string().trim().min(1).max(4096) });
@@ -27,13 +27,7 @@ export const POST = route(async (req, { params }: { params: Promise<{ id: string
   // Replying claims an unassigned chat.
   if (!conv.assigneeId) await prisma.conversation.update({ where: { id }, data: { assigneeId: user.id } });
 
-  await outboundQueue().add("send", { messageId: msg.id }, {
-    jobId: msg.id,
-    attempts: 3,
-    backoff: { type: "exponential", delay: 10_000 },
-    removeOnComplete: 1000,
-    removeOnFail: 5000,
-  });
+  await enqueueSend(msg.id);
 
   emit({ type: "message.created", conversationId: id });
   return json({ id: msg.id, status: msg.status }, 202);

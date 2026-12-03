@@ -22,3 +22,14 @@ function queue<T>(name: string): Queue<T> {
 
 export const inboundQueue = () => queue<InboundJob>(QUEUE.inbound);
 export const outboundQueue = () => queue<OutboundJob>(QUEUE.outbound);
+
+/** Queue one stored QUEUED message for the paced sender (worker: 1 per 5s, retried 3×). */
+export function enqueueSend(messageId: string) {
+  return outboundQueue().add("send", { messageId }, {
+    jobId: messageId,
+    attempts: 3,
+    backoff: { type: "exponential", delay: 10_000 },
+    removeOnComplete: 1000,
+    removeOnFail: 5000,
+  });
+}

@@ -306,6 +306,7 @@ function Bubble({ m, showDay }: { m: ChatMessage; showDay: boolean }) {
           {m.text ? <p className="whitespace-pre-wrap break-words">{m.text}</p> : <p className="italic text-cocoa-soft">[{m.kind.toLowerCase()}]</p>}
           {m.mediaUrl && !m.text && <a href={m.mediaUrl} target="_blank" rel="noreferrer" className="text-xs text-cocoa underline">Open file</a>}
           <div className="mt-0.5 flex items-center justify-end gap-1 text-[10px] text-cocoa-soft">
+            {out && m.isAutomated && <span title="Sent automatically by the hub">🤖 Auto ·</span>}
             {out && m.sentBy && <span>{m.sentBy.name} ·</span>}
             {format(d, "HH:mm")}
             {out && <span className={m.status === "READ" ? "text-sky-500" : m.status === "FAILED" ? "text-red-600" : ""} title={m.error ?? m.status}>{TICK[m.status]}</span>}

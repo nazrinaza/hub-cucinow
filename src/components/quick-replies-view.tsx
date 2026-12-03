@@ -104,6 +104,11 @@ export function QuickRepliesView() {
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded bg-sun px-1.5 py-0.5 font-mono text-xs font-semibold">/{r.shortcut}</span>
               <span className="font-medium">{r.title}</span>
+              {r.shortcut === "borang" && (
+                <span className="rounded bg-green-100 px-1.5 py-0.5 text-xs text-green-800" title="Delete it to turn the auto-reply off">
+                  🤖 Sent automatically to website form leads
+                </span>
+              )}
               <span className="ml-auto flex gap-2">
                 <button className="btn" onClick={() => setDraft(r)}>Edit</button>
                 {canDelete && (

@@ -4,6 +4,7 @@ import { prisma } from "@/server/db";
 import { env } from "@/server/env";
 import { emit } from "@/server/realtime";
 import { ensureLeadDeal } from "@/server/services/deals";
+import { sendFormConfirmation, type ConfirmResult } from "@/server/services/form-confirmation";
 import { normalizeMyPhone } from "@/lib/phone";
 
 // cucinow.co "Book my free site visit" form → lead card.
@@ -35,13 +36,13 @@ export async function POST(req: Request) {
   const phone = normalizeMyPhone(f.phone);
   const visit = f.preferredAt && !Number.isNaN(Date.parse(f.preferredAt)) ? new Date(f.preferredAt) : null;
 
-  const deal = await prisma.$transaction(async (tx) => {
+  const { deal, contactId } = await prisma.$transaction(async (tx) => {
     const contact = await tx.contact.upsert({
       where: { phone },
       create: { phone, name: f.name, email: f.email || null, company: f.company, marketingConsent: f.consent ?? false },
       update: { email: f.email || undefined, company: f.company || undefined },
     });
-    return ensureLeadDeal(tx, {
+    const deal = await ensureLeadDeal(tx, {
       contactId: contact.id,
       title: f.company || f.name,
       source: "WEB_FORM",
@@ -51,6 +52,7 @@ export async function POST(req: Request) {
         siteVisitAt: visit,
       },
     });
+    return { deal, contactId: contact.id };
   });
 
   if (!deal.created && f.preferredAt) {
@@ -59,5 +61,14 @@ export async function POST(req: Request) {
     });
   }
   emit({ type: "deal.changed", dealId: deal.dealId });
-  return Response.json({ ok: true, dealId: deal.dealId });
+
+  // The lead is saved either way; a WhatsApp problem must never fail the website's form.
+  let whatsapp: ConfirmResult | { sent: false; reason: "error" };
+  try {
+    whatsapp = await sendFormConfirmation({ contactId, phone, name: f.name });
+  } catch (err) {
+    console.error("[web-form] WhatsApp confirmation failed", err);
+    whatsapp = { sent: false, reason: "error" };
+  }
+  return Response.json({ ok: true, dealId: deal.dealId, whatsapp: whatsapp.sent ? "queued" : whatsapp.reason });
 }

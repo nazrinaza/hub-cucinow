@@ -41,6 +41,7 @@ export const GET = route(async (_req, { params }: Ctx) => {
     messages: conv.messages.reverse().map((m) => ({
       id: m.id, direction: m.direction, kind: m.kind, text: m.text, mediaUrl: m.mediaUrl,
       status: m.status, error: m.error, createdAt: m.createdAt.toISOString(), sentBy: m.sentBy,
+      isAutomated: m.isAutomated,
     })),
   };
   return json(detail);
